@@ -251,18 +251,22 @@ export async function askHadi(
   }
   try {
     const context = buildContext(data);
+    // AI 30 sn içinde dönmezse beklemeyi kes, yerel motorla cevap ver (takılı kalmasın)
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30_000);
     const res = await fetch("/api/ai/hadi", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, context, history }),
-    });
+      signal: controller.signal,
+    }).finally(() => clearTimeout(timer));
     const payload = await res.json().catch(() => ({}));
     if (!res.ok || !payload?.ok || typeof payload.text !== "string" || !payload.text) {
       throw new Error(payload?.message || "AI yanıtı alınamadı.");
     }
     return { text: payload.text, usedAI: true };
   } catch (e) {
-    console.warn("[hadi] Claude çağrısı başarısız, yerel motora düşülüyor:", e instanceof Error ? e.message : e);
+    console.warn("[hadi] AI çağrısı başarısız/zaman aşımı, yerel motora düşülüyor:", e instanceof Error ? e.message : e);
     return { text: localAnswer(question, data), usedAI: false };
   }
 }

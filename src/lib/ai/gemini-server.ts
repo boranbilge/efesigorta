@@ -8,16 +8,20 @@ import { z } from "zod";
  *
  * Ortam değişkenleri:
  *   GEMINI_API_KEY  — https://aistudio.google.com/apikey
- *   GEMINI_MODEL    — isteğe bağlı, varsayılan aşağıda
+ *   GEMINI_MODELS   — isteğe bağlı model sırası (virgülle), varsayılan aşağıda
  *
  * Not (KVKK): Ücretsiz katmanda Google gönderilen içeriği ürün geliştirme için
  * kullanabilir. Ücretli faturalandırma açıldığında bu kullanım kapanır.
  */
 
-/** Sırayla denenecek modeller: yoğunluk/kota/erişim hatasında bir sonrakine geçilir. */
-const DEFAULT_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+/**
+ * Sırayla denenecek modeller: yoğunluk/kota/erişim hatası veya zaman aşımında bir sonrakine geçilir.
+ * Ölçüm (Aralık 2026, ücretsiz katman): flash-lite ~1 sn ve OCR'da tam doğru; flash ~20+ sn ve sık "yoğun".
+ * İsteğe bağlı GEMINI_MODELS="model1,model2" ile sıra değiştirilebilir.
+ */
+const DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"];
 export const GEMINI_MODELS = [
-  ...new Set([...(process.env.GEMINI_MODEL?.split(",").map((m) => m.trim()).filter(Boolean) ?? []), ...DEFAULT_MODELS]),
+  ...new Set([...(process.env.GEMINI_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) ?? []), ...DEFAULT_MODELS]),
 ];
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -36,11 +40,11 @@ type Part = { text: string } | { inline_data: { mime_type: string; data: string 
 export type GeminiContent = { role: "user" | "model"; parts: Part[] };
 
 /** Model zinciri: 404 (erişim yok), 429 (kota), 5xx/yoğunluk durumunda sıradaki modeli dener. */
-async function generate(body: Record<string, unknown>): Promise<string> {
+async function generate(body: Record<string, unknown>, perAttemptMs: number): Promise<string> {
   let lastError: GeminiError | null = null;
   for (const model of GEMINI_MODELS) {
     try {
-      return await generateWith(model, body);
+      return await generateWith(model, body, perAttemptMs);
     } catch (error) {
       if (!(error instanceof GeminiError) || !error.retryable) throw error;
       lastError = error;
@@ -49,7 +53,7 @@ async function generate(body: Record<string, unknown>): Promise<string> {
   throw lastError ?? new GeminiError("AI servisi şu an yanıt vermiyor.", 503);
 }
 
-async function generateWith(model: string, body: Record<string, unknown>, timeoutMs = 100_000): Promise<string> {
+async function generateWith(model: string, body: Record<string, unknown>, timeoutMs: number): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -102,8 +106,8 @@ export async function geminiChat(system: string, contents: GeminiContent[]): Pro
   return generate({
     systemInstruction: { parts: [{ text: system }] },
     contents,
-    generationConfig: { temperature: 0.4, maxOutputTokens: 4096 },
-  });
+    generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
+  }, 12_000);
 }
 
 /** Belge/görselden yapılandırılmış veri çıkarır; sonuç zod şemasıyla doğrulanır. */
@@ -128,7 +132,7 @@ export async function geminiExtract<T extends z.ZodTypeAny>(
       },
     ],
     generationConfig: { temperature: 0, responseMimeType: "application/json", maxOutputTokens: 8192 },
-  });
+  }, 40_000);
   let raw: unknown;
   try {
     raw = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
