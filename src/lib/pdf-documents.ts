@@ -51,12 +51,12 @@ function shell(title: string, subtitle: string, body: string) {
           * { box-sizing: border-box; }
           html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           body { background: #f3f6f8; color: #172033; font-family: Arial, Helvetica, sans-serif; margin: 0; }
-          .document { background: #ffffff; border-top: 6px solid #0f766e; margin: 0 auto; min-height: 100vh; padding: 0 0 18px; }
+          .document { background: #ffffff; border-top: 6px solid #d4a017; margin: 0 auto; min-height: 100vh; padding: 0 0 18px; }
           .header { border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; gap: 24px; padding: 18px 0 16px; }
           .brand-row { align-items: center; display: flex; gap: 10px; }
-          .brand-mark { align-items: center; background: #0f766e; border-radius: 4px; color: #ffffff; display: inline-flex; font-size: 12px; font-weight: 800; height: 34px; justify-content: center; letter-spacing: .04em; width: 42px; }
+          .brand-logo { display: block; height: 44px; width: auto; }
           .brand { color: #111827; font-size: 21px; font-weight: 800; }
-          .doc-type { color: #0f766e; font-size: 12px; font-weight: 800; letter-spacing: .04em; margin-bottom: 4px; text-transform: uppercase; }
+          .doc-type { color: #9a7410; font-size: 12px; font-weight: 800; letter-spacing: .04em; margin-bottom: 4px; text-transform: uppercase; }
           .muted { color: #64748b; font-size: 11px; line-height: 1.45; }
           .meta-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, 1fr); margin: 14px 0 18px; }
           .meta-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px; }
@@ -67,21 +67,21 @@ function shell(title: string, subtitle: string, body: string) {
           table { border-collapse: collapse; margin-top: 8px; page-break-inside: avoid; width: 100%; }
           tr { page-break-inside: avoid; }
           th, td { border: 1px solid #d8e0ea; font-size: 10.5px; line-height: 1.35; padding: 7px 8px; text-align: left; vertical-align: top; }
-          th { background: #eef6f5; color: #334155; font-weight: 700; width: 30%; }
-          .data-table thead th { background: #0f766e; color: #ffffff; width: auto; }
+          th { background: #faf6ea; color: #334155; font-weight: 700; width: 30%; }
+          .data-table thead th { background: #161412; color: #f5e6b8; width: auto; }
           .data-table tbody tr:nth-child(even) td { background: #f8fafc; }
           .summary { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); margin: 16px 0; page-break-inside: avoid; }
-          .box { border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 10px; }
+          .box { border: 1px solid #cbd5e1; border-left: 4px solid #d4a017; border-radius: 6px; padding: 10px; }
           .box span { color: #64748b; display: block; font-size: 10px; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
           .box b { color: #111827; display: block; font-size: 15px; line-height: 1.25; }
           .footer { border-top: 1px solid #cbd5e1; color: #64748b; font-size: 10px; margin-top: 24px; padding-top: 10px; text-align: right; }
-          .note { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; color: #475569; font-size: 11px; line-height: 1.5; padding: 10px; page-break-inside: avoid; }
+          .note { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #d4a017; border-radius: 6px; color: #475569; font-size: 11px; line-height: 1.5; padding: 10px; page-break-inside: avoid; }
           .compliance-note { color: #64748b; font-size: 9.5px; line-height: 1.45; margin-top: 16px; }
           .signature-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); margin-top: 22px; page-break-inside: avoid; }
           .signature-box { border-top: 1px solid #94a3b8; color: #475569; font-size: 10px; padding-top: 8px; }
           @media print {
             body { background: #ffffff; }
-            .document { border-top-color: #0f766e; min-height: auto; }
+            .document { border-top-color: #d4a017; min-height: auto; }
           }
         </style>
       </head>
@@ -89,7 +89,7 @@ function shell(title: string, subtitle: string, body: string) {
         <main class="document">
           <div class="header">
             <div class="brand-row">
-              <div class="brand-mark">AP</div>
+              <img class="brand-logo" src="${escapeHtml((typeof window !== "undefined" ? window.location.origin : BRAND.siteUrl) + BRAND.logo)}" alt="${escapeHtml(BRAND.name)}" />
               <div>
                 <div class="brand">${BRAND.name}</div>
                 <div class="muted">Acente operasyon ve müşteri bilgilendirme çıktısı</div>

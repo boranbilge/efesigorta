@@ -170,6 +170,7 @@ export function AddPolicyDialog({ open, onOpenChange, defaultCustomer, defaultPl
         setSelectedBranch(revMap[policyToEdit.branch] || policyToEdit.branch || "");
         setSelectedCustomerId(policyToEdit.customerId || defaultCustomer?.id || "");
         setPolicyNo(policyToEdit.policyNo || "");
+        setSelectedCompany(policyToEdit.company || "");
         setSigortaEttiren(policyToEdit.sigortaEttiren || "");
         setIdentityNo(policyToEdit.customerTcVkn || "");
         setCustomerLookupStatus(policyToEdit.customerId ? "found" : "idle");
@@ -204,6 +205,7 @@ export function AddPolicyDialog({ open, onOpenChange, defaultCustomer, defaultPl
         setSelectedBranch(branchMap[sourceProposal.branch] || String(sourceProposal.branch || "").toLocaleLowerCase("tr-TR"));
         setSelectedCustomerId(sourceProposal.customerId || defaultCustomer?.id || "");
         setPolicyNo("");
+        setSelectedCompany(sourceProposal.company || "");
         setSigortaEttiren(sourceProposal.customerName || defaultCustomer?.name || "");
         setIdentityNo(defaultCustomer?.tcVkn || "");
         setCustomerLookupStatus(sourceProposal.customerId || defaultCustomer?.id ? "found" : "idle");
@@ -257,6 +259,7 @@ export function AddPolicyDialog({ open, onOpenChange, defaultCustomer, defaultPl
         const renewHasRealId = Boolean(renewRawId) && !renewRawId.startsWith("real-");
         setSelectedCustomerId(renewHasRealId ? renewRawId : defaultCustomer?.id || "");
         setPolicyNo("");
+        setSelectedCompany(renewFromPolicy.company || "");
         setSigortaEttiren(renewFromPolicy.customer || defaultCustomer?.name || "");
         setNewCustomerName(renewFromPolicy.customer || defaultCustomer?.name || "");
         setIdentityNo(onlyDigits(String(renewFromPolicy.customerTcVkn || "")) || defaultCustomer?.tcVkn || "");
@@ -295,6 +298,7 @@ export function AddPolicyDialog({ open, onOpenChange, defaultCustomer, defaultPl
         setSelectedBranch("");
         setSelectedCustomerId(defaultCustomer?.id || "");
         setPolicyNo("");
+        setSelectedCompany("");
         setSigortaEttiren(defaultCustomer?.name && defaultCustomer.name !== "Seçilen Müşteri" ? defaultCustomer.name : "");
         setIdentityNo(defaultCustomer?.tcVkn || "");
         setNewCustomerName(defaultCustomer?.name && defaultCustomer.name !== "Seçilen Müşteri" ? defaultCustomer.name : "");

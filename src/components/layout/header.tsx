@@ -440,7 +440,7 @@ export function Header() {
             <Avatar className="h-8 w-8 border border-border shadow-sm">
               <AvatarImage src="" alt="User" />
               <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
-                {user?.name ? user.name.substring(0, 2).toUpperCase() : "AP"}
+                {user?.name ? user.name.substring(0, 2).toUpperCase() : BRAND.initials}
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>

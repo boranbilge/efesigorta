@@ -281,7 +281,19 @@ export function AgendaList() {
                             variant="ghost"
                             size="sm"
                             className="h-7 px-2 text-xs cursor-pointer text-slate-600 hover:text-slate-900"
-                            onClick={() => toast.info(`${task.title} aranıyor...`, { description: "Sanal santrale bağlanılıyor." })}
+                            onClick={() => {
+                              // Görevde numara geçiyorsa onu, yoksa başlıkta adı geçen müşterinin numarasını ara.
+                              const text = `${task.title || ""} ${task.notes || ""}`;
+                              const inText = text.match(/(?:\+?90|0)?\s*5\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/)?.[0];
+                              const lower = text.toLocaleLowerCase("tr-TR");
+                              const customer = customers.find((c) => c.name && c.phone && lower.includes(String(c.name).toLocaleLowerCase("tr-TR")));
+                              const digits = String(inText || customer?.phone || "").replace(/\D/g, "");
+                              if (digits.length >= 10) {
+                                window.location.href = `tel:${digits.length === 10 ? "0" + digits : digits}`;
+                              } else {
+                                toast.info("Aranacak numara bulunamadı", { description: "Görev başlığına müşteri adını ya da notlara telefon numarasını ekleyin." });
+                              }
+                            }}
                           >
                             <PhoneCall className="w-3 h-3 mr-1" /> Ara
                           </Button>

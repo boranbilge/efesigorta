@@ -24,6 +24,7 @@ import {
   listenAllVehicles,
 } from "@/lib/firebase/firestore";
 import { isCancelled } from "@/lib/commission";
+import { printPolicySummary, sharePolicyOnWhatsApp } from "@/lib/policy-share";
 import { parseTRCurrency, formatCurrency } from "@/lib/utils";
 
 interface PolicyDetailSheetProps {
@@ -136,11 +137,11 @@ export function PolicyDetailSheet({ open, onOpenChange, policy, onRenew }: Polic
           </div>
 
           <div className="flex gap-2 flex-wrap mt-4">
-            <Button size="sm" className="bg-stone-900 hover:bg-stone-800" onClick={() => toast.success("PDF İndiriliyor...")}>
-              <FileText className="w-4 h-4 mr-2" /> PDF İndir
+            <Button size="sm" className="bg-stone-900 hover:bg-stone-800" onClick={() => printPolicySummary(policy, customers.find((c) => c.id === policy?.customerId))}>
+              <FileText className="w-4 h-4 mr-2" /> Özet PDF
             </Button>
-            <Button size="sm" variant="outline" className="bg-white" onClick={() => toast.success("Poliçe Müşteriye Gönderildi.")}>
-              <Send className="w-4 h-4 mr-2 text-emerald-600" /> Gönder
+            <Button size="sm" variant="outline" className="bg-white" onClick={() => sharePolicyOnWhatsApp(policy, customers.find((c) => c.id === policy?.customerId)?.phone)}>
+              <Send className="w-4 h-4 mr-2 text-emerald-600" /> WhatsApp ile Gönder
             </Button>
             {onRenew && (
               <Button

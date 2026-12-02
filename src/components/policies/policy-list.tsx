@@ -34,6 +34,7 @@ import { CollectionDialog } from "@/components/finance/collection-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth-context";
 import { canPerformAction } from "@/lib/permissions";
+import { printPolicySummary } from "@/lib/policy-share";
 
 const mockPolicies: any[] = [];
 
@@ -420,9 +421,9 @@ export function PolicyList() {
                         <DropdownMenuGroup>
                           <DropdownMenuLabel>İşlemler</DropdownMenuLabel>
                         </DropdownMenuGroup>
-                        <DropdownMenuItem onClick={() => toast.success("PDF Belgesi İndiriliyor...")}>
+                        <DropdownMenuItem onClick={() => printPolicySummary(policy)}>
                           <FileText className="mr-2 h-4 w-4" />
-                          PDF Görüntüle
+                          Poliçe Özeti (PDF)
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => router.push(`/panel/policies/${policy.id}`)}>
                           Poliçe Detayları

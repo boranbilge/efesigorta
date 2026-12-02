@@ -12,6 +12,7 @@ import { listenCustomers, listenPolicies, listenAllVehicles, listenClaims, liste
 import { isCancelled } from "@/lib/commission";
 import { formatCurrency } from "@/lib/utils";
 import { buildPolicyPdfHtml, openPrintableDocument } from "@/lib/pdf-documents";
+import { sharePolicyOnWhatsApp } from "@/lib/policy-share";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -126,8 +127,13 @@ export default function PolicyDetailPage({ params }: { params: Promise<{ id: str
 
   async function handlePolicyPdf(action: "preview" | "send") {
     try {
-      const html = buildPolicyPdfHtml(policy, customer);
-      openPrintableDocument(`Poliçe-${policy.policyNo || policy.id}`, html);
+      if (action === "send") {
+        // Tarayıcı tek tıklamada tek pencereye izin verir: gönderimde WhatsApp mesajı açılır.
+        sharePolicyOnWhatsApp(policy, customer?.phone);
+      } else {
+        const html = buildPolicyPdfHtml(policy, customer);
+        openPrintableDocument(`Poliçe-${policy.policyNo || policy.id}`, html);
+      }
       await addDocumentExport({
         type: "policy_pdf",
         action,
@@ -139,7 +145,7 @@ export default function PolicyDetailPage({ params }: { params: Promise<{ id: str
         customerName: customer?.name || policy.customer || "",
         title: `${policy.policyNo || "Poliçe"} bilgi formu`,
         channel: action === "send" ? "WhatsApp" : "PDF",
-        status: action === "send" ? "Gönderime hazırlandı" : "PDF önizleme hazırlandı",
+        status: action === "send" ? "WhatsApp mesajı açıldı" : "PDF önizleme hazırlandı",
         ownerName: actor,
         createdAt: new Date().toISOString(),
       });
@@ -148,8 +154,8 @@ export default function PolicyDetailPage({ params }: { params: Promise<{ id: str
         policyNo: policy.policyNo,
         customerId: customer?.id || policy.customerId || "",
         type: action === "send" ? "policy_pdf_send_ready" : "policy_pdf_preview",
-        title: action === "send" ? "Poliçe gönderim hazırlığı" : "Poliçe PDF hazırlandı",
-        description: action === "send" ? "Poliçe bilgi formu müşteri paylaşımı için hazırlandı." : "Poliçe bilgi formu PDF önizlemesi açıldı.",
+        title: action === "send" ? "Poliçe WhatsApp ile paylaşıldı" : "Poliçe PDF hazırlandı",
+        description: action === "send" ? "Poliçe bilgileri WhatsApp mesajı olarak hazırlandı." : "Poliçe bilgi formu PDF önizlemesi açıldı.",
         actor,
         createdAt: new Date().toISOString(),
       });
@@ -162,11 +168,11 @@ export default function PolicyDetailPage({ params }: { params: Promise<{ id: str
           templateName: "Poliçe bilgi formu",
           relatedType: "policy",
           relatedId: policy.id,
-          status: "Planlandı",
+          status: "WhatsApp'ta açıldı",
           ownerName: actor,
         });
       }
-      toast.success(action === "send" ? "Poliçe gönderim hazırlığı kaydedildi." : "Poliçe PDF önizlemesi hazırlandı.");
+      toast.success(action === "send" ? "WhatsApp açıldı — mesajı kontrol edip gönderin." : "Poliçe PDF önizlemesi hazırlandı.");
     } catch (error: unknown) {
       toast.error("PDF hazırlanamadı.", { description: error instanceof Error ? error.message : "Bilinmeyen hata" });
     }
@@ -224,7 +230,7 @@ export default function PolicyDetailPage({ params }: { params: Promise<{ id: str
                 <FileText className="w-4 h-4 mr-2" /> PDF İndir
               </Button>
               <Button size="sm" variant="outline" onClick={() => handlePolicyPdf("send")}>
-                <Send className="w-4 h-4 mr-2 text-emerald-600" /> Gönder
+                <Send className="w-4 h-4 mr-2 text-emerald-600" /> WhatsApp ile Gönder
               </Button>
               <Button size="sm" variant="outline" onClick={() => setEndorsementOpen(true)}>
                 <PenLine className="w-4 h-4 mr-2 text-stone-700" /> Zeyl Ekle
