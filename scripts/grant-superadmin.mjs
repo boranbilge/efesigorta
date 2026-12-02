@@ -8,7 +8,7 @@
  *
  * Email verilirse Auth'ta arar, uid bulup claim atar. uid verirseniz direkt.
  *
- * Service account: proje kökünde `acentapro-firebase-adminsdk-*.json` aranır.
+ * Service account: proje kökünde `efesigorta-firebase-adminsdk-*.json` aranır.
  * Veya FIREBASE_ADMIN_CREDENTIALS env değişkeni kullanılır.
  */
 

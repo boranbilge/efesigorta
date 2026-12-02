@@ -78,7 +78,7 @@ export function GorusmeTalepClient() {
 
     const url = WA_NUMBER
       ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`
-      : `mailto:${BRAND.email}?subject=${encodeURIComponent("Teklif / görüşme talebi")}&body=${encodeURIComponent(text)}`;
+      : `mailto:${BRAND.notifyEmail}?subject=${encodeURIComponent("Teklif / görüşme talebi")}&body=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };

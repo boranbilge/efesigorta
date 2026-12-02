@@ -181,7 +181,7 @@ export default function LoginPage() {
                       Şifre
                     </label>
                     <a
-                      href={`mailto:${BRAND.email}?subject=${encodeURIComponent("Panel şifre sıfırlama talebi")}`}
+                      href={`mailto:${BRAND.notifyEmail}?subject=${encodeURIComponent("Panel şifre sıfırlama talebi")}`}
                       className="text-[13px] font-medium text-[#8a6508] hover:text-[#5c4300] hover:underline underline-offset-2"
                     >
                       Şifremi unuttum
@@ -257,8 +257,8 @@ export default function LoginPage() {
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#b8860b]" />
                 <p>
                   Bu sistem yalnızca {BRAND.agencyName} yetkili kullanıcıları içindir. Hesap erişimi için{" "}
-                  <a href={`mailto:${BRAND.email}`} className="font-medium text-slate-700 hover:underline underline-offset-2">
-                    {BRAND.email}
+                  <a href={`mailto:${BRAND.notifyEmail}`} className="font-medium text-slate-700 hover:underline underline-offset-2">
+                    {BRAND.notifyEmail}
                   </a>{" "}
                   adresine başvurabilirsiniz.
                 </p>

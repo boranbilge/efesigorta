@@ -24,6 +24,23 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.get('platformAdmin', false) == true;
     }
 
+    function MODULE_COLLECTIONS() {
+      return [
+        'acceptance_runs', 'anonymization_requests',
+        'claim_activity', 'claim_documents',
+        'company_commission_rates', 'company_commission_settlements',
+        'customer_activity', 'customer_consents', 'customer_contacts',
+        'customer_documents', 'customer_notes',
+        'document_exports',
+        'notification_jobs', 'notification_logs', 'notification_templates',
+        'ocr_documents', 'ocr_extractions', 'ocr_review_queue',
+        'policy_activity', 'proposal_activity',
+        'portal_documents', 'portal_push_tokens', 'portal_requests', 'portal_users',
+        'sub_agencies', 'sub_agency_proposals', 'sub_agency_settlements', 'sub_agency_users',
+        'targets'
+      ];
+    }
+
     function belongsToTenant(tenantId) {
       return userTenant() == tenantId;
     }
@@ -253,7 +270,9 @@ service cloud.firestore {
 
       match /audit_logs/{logId} {
         allow read: if belongsToTenant(tenantId) && isAdmin();
-        allow create, update, delete: if false; // sadece Cloud Function
+        // Panel işlem kayıtlarını ekler; kayıtlar değiştirilemez/silinemez (append-only)
+        allow create: if belongsToTenant(tenantId) && isStaff();
+        allow update, delete: if false;
       }
 
       // ----------------------------------------------------------
@@ -262,6 +281,19 @@ service cloud.firestore {
       match /backups/{backupId} {
         allow read: if belongsToTenant(tenantId) && isAdmin();
         allow create, update, delete: if false; // sadece Cloud Function
+      }
+
+      // ----------------------------------------------------------
+      // Diğer modül koleksiyonları (aktivite geçmişi, belgeler, KVKK,
+      // bildirim, OCR, portal, tali acente, komisyon, hedef, kabul testleri)
+      // ----------------------------------------------------------
+      match /{moduleCollection}/{docId} {
+        allow read: if belongsToTenant(tenantId) && isViewer()
+          && moduleCollection in MODULE_COLLECTIONS();
+        allow create, update: if belongsToTenant(tenantId) && isStaff()
+          && moduleCollection in MODULE_COLLECTIONS();
+        allow delete: if belongsToTenant(tenantId) && isAdmin()
+          && moduleCollection in MODULE_COLLECTIONS();
       }
     }
 

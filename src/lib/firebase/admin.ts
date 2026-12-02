@@ -62,9 +62,9 @@ function ensureApp(): App {
   const projectId =
     process.env.FIREBASE_ADMIN_PROJECT_ID ||
     process.env.GOOGLE_CLOUD_PROJECT ||
-    "acentapro";
+    "efesigorta-1f0d5";
   const storageBucket =
-    process.env.FIREBASE_ADMIN_STORAGE_BUCKET || "acentapro.firebasestorage.app";
+    process.env.FIREBASE_ADMIN_STORAGE_BUCKET || "efesigorta-1f0d5.firebasestorage.app";
 
   const sa = loadServiceAccount();
 

@@ -31,6 +31,8 @@ export const BRAND = {
   siteUrl: "https://efeotosigorta.net",
 
   email: "info@efeotosigorta.net",
+  /** Görüşme talepleri, şifre sıfırlama ve hesap erişimi istekleri bu adrese gider */
+  notifyEmail: "seklem6886@gmail.com",
   phoneDigits: PHONE_DIGITS,
   phoneDisplay: formatPhone(PHONE_DIGITS),
   phoneHref: PHONE_DIGITS ? `tel:+${PHONE_DIGITS}` : "",
