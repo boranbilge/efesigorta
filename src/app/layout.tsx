@@ -7,21 +7,26 @@ import { BRAND } from "@/config/brand";
 
 const inter = Inter({
   variable: "--font-sans",
-  subsets: ["latin"],
+  // latin-ext: ş, ğ, ı, İ harfleri için şart (yoksa yedek fontla çizilir)
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
   title: {
-    default: `${BRAND.name} — Acente Yönetim Paneli`,
+    default: `${BRAND.name} Panel — Acente Yönetim Paneli`,
     template: `%s | ${BRAND.name}`,
   },
   description:
-    `${BRAND.agencyName} acente yönetim paneli. Müşteri, poliçe, hasar, tahsilat, hayat & BES tek arayüzde. KVKK uyumlu.`,
-  applicationName: BRAND.name,
+    `${BRAND.name} Panel: ${BRAND.agencyName} acentesinin müşteri, poliçe, hasar, tahsilat, hayat & BES yönetim paneli. Güvenli personel girişi.`,
+  applicationName: `${BRAND.name} Panel`,
   keywords: [
+    `${BRAND.name} Panel`,
+    `${BRAND.name} panel giriş`,
+    "Efe Oto Sigorta",
+    BRAND.domain,
     BRAND.agencyName,
-    BRAND.name,
     "sigorta acente paneli",
     "poliçe yönetimi",
     "sigorta CRM",
@@ -33,21 +38,27 @@ export const metadata: Metadata = {
   authors: [{ name: BRAND.name }],
   creator: BRAND.name,
   publisher: BRAND.name,
-  alternates: {
-    canonical: BRAND.siteUrl,
+  appleWebApp: {
+    capable: true,
+    title: BRAND.shortName,
+    statusBarStyle: "black-translucent",
   },
+  formatDetection: { telephone: false },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   openGraph: {
     type: "website",
     locale: "tr_TR",
     url: BRAND.siteUrl,
-    siteName: BRAND.name,
-    title: `${BRAND.name} — Acente Yönetim Paneli`,
+    siteName: `${BRAND.name} Panel`,
+    title: `${BRAND.name} Panel — Acente Yönetim Paneli`,
     description:
       "Müşteri, poliçe, hasar, tahsilat, hayat & BES ve filo süreçlerini tek panelde yönetin.",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND.name} — Acente Yönetim Paneli`,
+    title: `${BRAND.name} Panel — Acente Yönetim Paneli`,
     description:
       `${BRAND.agencyName} için modern, uçtan uca acente yönetim paneli.`,
   },

@@ -82,8 +82,9 @@ export function HadiAssistant() {
         onClick={() => setOpen((v) => !v)}
         aria-label="AICENTE asistanı"
         className={cn(
-          "fixed bottom-6 right-6 z-50 hidden h-14 w-14 items-center justify-center rounded-2xl transition-all md:flex",
-          "bg-gradient-to-br from-[#f5d27a] via-[#d4a017] to-[#8a6508] text-black shadow-lg shadow-amber-500/30 ring-1 ring-white/10 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/40 hover:brightness-110",
+          // Mobil: alt menünün üstünde; PC: sağ alt köşe
+          "fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex h-12 w-12 items-center justify-center rounded-2xl transition-all md:bottom-6 md:right-6 md:h-14 md:w-14",
+          "bg-gradient-to-br from-[#f5d27a] via-[#d4a017] to-[#8a6508] text-black shadow-lg shadow-amber-500/30 ring-1 ring-white/10 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/40 hover:brightness-110",
         )}
       >
         <AnimatePresence mode="wait">
@@ -106,11 +107,11 @@ export function HadiAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-40 right-4 z-50 flex h-[min(520px,64vh)] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl md:bottom-24 md:right-6 md:h-[min(560px,70vh)]"
+            className="fixed inset-x-3 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-50 flex h-[min(540px,calc(100dvh-12rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl md:inset-x-auto md:bottom-24 md:right-6 md:h-[min(560px,70vh)] md:w-full md:max-w-sm"
           >
             {/* Başlık */}
             <div className="flex items-center gap-3 border-b border-border bg-stone-950 px-4 py-3 text-white dark:bg-slate-900">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-stone-950">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#f5d27a] to-[#d4a017] text-stone-950">
                 <Bot className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">

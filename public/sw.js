@@ -1,9 +1,10 @@
-const CACHE_VERSION = "efe-sigorta-v1";
-const APP_SHELL = ["/login", "/manifest.webmanifest", "/api/pwa-icon/192"];
+const CACHE_VERSION = "efe-sigorta-v3";
+const OFFLINE_URL = "/offline.html";
+const APP_SHELL = [OFFLINE_URL, "/logo-mark.png", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL)).catch(() => undefined),
+    caches.open(CACHE_VERSION).then((cache) => cache.addAll([...new Set(APP_SHELL)])).catch(() => undefined),
   );
   self.skipWaiting();
 });
@@ -15,6 +16,36 @@ self.addEventListener("activate", (event) => {
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
+});
+
+// Sayfa geçişleri: önce ağ (her zaman güncel veri), bağlantı yoksa çevrimdışı sayfası.
+// API, Firebase ve diğer istekler service worker'a hiç takılmadan doğrudan ağa gider.
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === "navigate") {
+    event.respondWith(fetch(req).catch(() => caches.match(OFFLINE_URL)));
+    return;
+  }
+  // Değişmeyen statik dosyalar (ikon, logo, Next.js build çıktıları): önce önbellek
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname === "/logo-mark.png") {
+    event.respondWith(
+      caches.match(req).then(
+        (hit) =>
+          hit ||
+          fetch(req).then((res) => {
+            if (res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_VERSION).then((c) => c.put(req, copy)).catch(() => undefined);
+            }
+            return res;
+          }),
+      ),
+    );
+  }
 });
 
 self.addEventListener("push", (event) => {
@@ -30,8 +61,8 @@ self.addEventListener("push", (event) => {
   const title = notification.title || "Efe Sigorta";
   const options = {
     body: notification.body || "Yeni bildiriminiz var.",
-    icon: "/api/pwa-icon/192",
-    badge: "/api/pwa-icon/192",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
     tag: notification.tag || payload.collapse_key || "efe-notification",
     renotify: Boolean(notification.renotify),
     data: {

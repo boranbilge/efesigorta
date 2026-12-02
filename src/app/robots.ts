@@ -1,14 +1,17 @@
 import type { MetadataRoute } from "next";
+import { BRAND } from "@/config/brand";
 
-/** Acente iç paneli: arama motorları panel ve API sayfalarını indekslemesin. */
+/** Herkese açık sayfalar indekslenir; panel içi, API ve yönetim sayfaları kapalı. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/gorusme-talep", "/yasal/"],
+        allow: ["/", "/login", "/gorusme-talep", "/yasal/"],
         disallow: ["/panel", "/api/", "/admin", "/onboarding", "/portal"],
       },
     ],
+    sitemap: `${BRAND.siteUrl}/sitemap.xml`,
+    host: BRAND.siteUrl,
   };
 }

@@ -24,8 +24,8 @@ export async function POST(request: Request) {
       webpush: {
         fcmOptions: { link: "/panel/notifications" },
         notification: {
-          icon: "/api/pwa-icon/192",
-          badge: "/api/pwa-icon/192",
+          icon: "/icons/icon-192.png",
+          badge: "/icons/icon-192.png",
           tag: `${BRAND.slug}-remote-test`,
         },
       },

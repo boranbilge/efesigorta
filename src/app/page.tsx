@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default function Home() {
-  redirect("/login");
+  // Kalıcı (308): Google ana adresi giriş sayfasıyla birleştirir
+  permanentRedirect("/login");
 }

@@ -291,32 +291,32 @@ export function SettingsDashboard() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="general" className="w-full">
-        <TabsList className="flex w-full overflow-x-auto lg:grid lg:grid-cols-9 max-w-7xl mb-8 bg-transparent p-0 h-auto gap-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <TabsTrigger value="general" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+        <TabsList className="flex w-full overflow-x-auto max-w-7xl mb-8 bg-transparent p-0 h-auto gap-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <TabsTrigger value="general" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <BuildingIcon className="w-4 h-4" /> Acente
           </TabsTrigger>
-          <TabsTrigger value="users" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="users" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <Users2 className="w-4 h-4" /> Kullanıcılar
           </TabsTrigger>
-          <TabsTrigger value="password" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="password" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <Lock className="w-4 h-4" /> Şifre
           </TabsTrigger>
-          <TabsTrigger value="companies" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="companies" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <ShieldPlus className="w-4 h-4" /> Şirketler
           </TabsTrigger>
-          <TabsTrigger value="types" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="types" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <Tag className="w-4 h-4" /> Poliçe Türleri
           </TabsTrigger>
-          <TabsTrigger value="groups" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="groups" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <Car className="w-4 h-4" /> Araç Grupları
           </TabsTrigger>
-          <TabsTrigger value="backup" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="backup" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <Database className="w-4 h-4" /> Yedekleme
           </TabsTrigger>
-          <TabsTrigger value="audit" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="audit" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <ClipboardList className="w-4 h-4" /> Loglar
           </TabsTrigger>
-          <TabsTrigger value="integrations" className="flex shrink-0 lg:shrink items-center justify-center gap-2 rounded-full px-4 lg:px-2 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
+          <TabsTrigger value="integrations" className="flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-slate-900 text-slate-500 border border-transparent data-[state=active]:border-slate-200/60 transition-all font-medium">
             <KeySquare className="w-4 h-4" /> Entegrasyon
           </TabsTrigger>
         </TabsList>

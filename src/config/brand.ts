@@ -28,7 +28,8 @@ export const BRAND = {
   slogan: "Güveniniz, güvencemiz.",
 
   domain: "efeotosigorta.net",
-  siteUrl: "https://efeotosigorta.net",
+  /** Kanonik adres (kök domain www'ye yönleniyor) */
+  siteUrl: "https://www.efeotosigorta.net",
 
   /** Acentenin tek e-posta adresi: sitede görünen iletişim, gelen talepler ve yanıtlar buraya. */
   email: "seklem6886@gmail.com",

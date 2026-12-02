@@ -5,6 +5,12 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { AuthGuard } from "@/components/auth-guard";
 import { HadiAssistant } from "@/components/ai/hadi-assistant";
 import { TaskReminderAlert } from "@/components/agenda/task-reminder-alert";
+import { InstallAppPrompt } from "@/components/pwa/install-app-prompt";
+
+import type { Metadata } from "next";
+
+/** Panel içi (müşteri verileri) arama motorlarına kapalı */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function DashboardLayout({
   children,
@@ -13,9 +19,9 @@ export default function DashboardLayout({
 }) {
   return (
     <AuthGuard>
-      <div className="flex h-screen overflow-hidden bg-background transition-colors">
+      <div className="flex h-[100dvh] overflow-hidden bg-background transition-colors">
       {/* Sidebar hidden on mobile */}
-      <div className="hidden md:flex flex-col w-[var(--panel-sidebar-width)] fixed inset-y-0 z-50 bg-white dark:bg-[#050b14] border-r border-border transition-[width,colors] duration-200">
+      <div className="hidden md:flex flex-col w-[var(--panel-sidebar-width)] fixed inset-y-0 z-50 bg-white dark:bg-[#0a0908] border-r border-border transition-[width,colors] duration-200">
         <Sidebar />
       </div>
 
@@ -25,8 +31,9 @@ export default function DashboardLayout({
         <Header />
 
         {/* Scrollable Content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden w-full p-3 sm:p-4 md:p-6 lg:p-8 min-w-0 pb-20 md:pb-6 relative">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden w-full p-3 sm:p-4 md:p-6 lg:p-8 min-w-0 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-6 relative">
           <div className="mx-auto w-full max-w-7xl min-w-0 animate-in fade-in zoom-in-95 duration-300">
+            <InstallAppPrompt />
             {children}
           </div>
         </main>

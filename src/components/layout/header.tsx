@@ -267,11 +267,11 @@ export function Header() {
           <span className="truncate text-[15px] font-bold tracking-tight text-stone-900 dark:text-white">{BRAND.agencyName}</span>
         </Link>
         
-        <div className="hidden md:flex">
+        <div className="hidden min-w-0 lg:flex">
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/" className="text-muted-foreground hover:text-foreground">
+                <BreadcrumbLink href="/" className="whitespace-nowrap text-muted-foreground hover:text-foreground">
                   Ana Sayfa
                 </BreadcrumbLink>
               </BreadcrumbItem>
@@ -282,7 +282,7 @@ export function Header() {
                   <React.Fragment key={to}>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem>
-                      <BreadcrumbLink href={to} className="text-foreground font-medium">
+                      <BreadcrumbLink href={to} className="block max-w-[220px] truncate whitespace-nowrap text-foreground font-medium">
                         {title}
                       </BreadcrumbLink>
                     </BreadcrumbItem>
@@ -300,7 +300,7 @@ export function Header() {
           <Input
             type="search"
             placeholder="Poliçe, Müşteri, Plaka, TC Ara..."
-            className="w-[200px] lg:w-[300px] pl-8 bg-muted/50 focus-visible:bg-transparent rounded-full"
+            className="w-[220px] xl:w-[300px] pl-8 bg-muted/50 focus-visible:bg-transparent rounded-full"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onFocus={() => setSearchFocused(true)}

@@ -83,8 +83,8 @@ export async function showLocalPushTest() {
   const registration = await serviceWorkerRegistration();
   await registration.showNotification(BRAND.name, {
     body: "Push bildirimleri bu cihazda aktif.",
-    icon: "/api/pwa-icon/192",
-    badge: "/api/pwa-icon/192",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
     tag: `${BRAND.slug}-local-test`,
     data: { url: "/panel/notifications" },
   });

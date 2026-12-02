@@ -333,7 +333,7 @@ export function CrmList() {
               />
             </div>
             <Select value={activeSegment} onValueChange={(v) => v && setActiveSegment(v)}>
-              <SelectTrigger className="w-[110px] h-9 bg-white rounded-full">
+              <SelectTrigger className="w-auto min-w-[120px] h-9 whitespace-nowrap bg-white rounded-full">
                 <div className="flex items-center gap-1.5 whitespace-nowrap">
                   <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:inline-block" />
                   <SelectValue placeholder="Segment" />
@@ -347,7 +347,7 @@ export function CrmList() {
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={(v) => v && setStatusFilter(v)}>
-              <SelectTrigger className="w-[110px] h-9 bg-white rounded-full">
+              <SelectTrigger className="w-auto min-w-[120px] h-9 whitespace-nowrap bg-white rounded-full">
                 <SelectValue placeholder="Durum" />
               </SelectTrigger>
               <SelectContent>
