@@ -344,11 +344,12 @@ export default function DashboardPage() {
 
   const upcomingMOTs = vehicles
     .map((v) => {
-      const parsed = parseDotDate(v.motDate);
-      if (!parsed) return null;
-      const thisYear = new Date(today.getFullYear(), parsed.month - 1, parsed.day);
-      if (thisYear < today) thisYear.setFullYear(thisYear.getFullYear() + 1);
-      const diff = Math.ceil((thisYear.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      // Muayene yıllık tekrarlanmaz (otomobilde 2 yılda bir): girilen tam tarihe göre hesapla.
+      const mot = parseTrDate(v.motDate);
+      if (!mot) return null;
+      const motDay = new Date(mot.getFullYear(), mot.getMonth(), mot.getDate());
+      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const diff = Math.round((motDay.getTime() - startOfToday.getTime()) / (1000 * 60 * 60 * 24));
       if (diff >= 0 && diff <= 30) return { ...v, daysUntil: diff, type: "mot" as const };
       return null;
     })

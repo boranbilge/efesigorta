@@ -77,8 +77,10 @@ export function AgendaList() {
     vehicles.forEach((v) => {
       const mot = parseTrDate(v.motDate);
       if (mot) {
-        if (mot >= today && mot.getTime() - today.getTime() <= 30 * 24 * 3600 * 1000) {
-          const diffDays = Math.ceil((mot.getTime() - today.getTime()) / (1000 * 3600 * 24));
+        const motDay = new Date(mot.getFullYear(), mot.getMonth(), mot.getDate());
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const diffDays = Math.round((motDay.getTime() - startOfToday.getTime()) / (1000 * 3600 * 24));
+        if (diffDays >= 0 && diffDays <= 30) {
           const owner = customers.find((c) => c.id === v.customerId)?.name || "Müşteri";
           events.push({ id: `m_${v.id}`, title: `${v.plate} (${owner}) Muayene`, date: mot, days: diffDays, type: "mot" });
         }
