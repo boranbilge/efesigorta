@@ -58,6 +58,9 @@ export const BRAND = {
   /** Dosya adları, tarayıcı depolama anahtarları vb. için kısa ön ek */
   slug: "efe",
 
+  /** Google Search Console doğrulama kodu (HTML etiketi yöntemi; herkese açık bir değerdir) */
+  googleSiteVerification: "UUpubpPU-sFEfGlM1RYQmHoOXyld1ax2fYRMMGo9c7c",
+
   /** Panel sahibinin görünen adı (giriş e-postası .env.local → PANEL_LOGIN_EMAIL) */
   ownerName: "Efe Sigorta Yöneticisi",
 
