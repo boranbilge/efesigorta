@@ -47,7 +47,10 @@ const PRODUCT_LABELS: Record<string, string> = {
 
 export function GorusmeTalepClient() {
   const [form, setForm] = useState<FormState>(INITIAL);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<false | "sent" | "external">(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [website, setWebsite] = useState(""); // bot tuzağı
 
   const onChange =
     (key: keyof FormState) =>
@@ -55,8 +58,39 @@ export function GorusmeTalepClient() {
       setForm((s) => ({ ...s, [key]: e.target.value }));
     };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setError("");
+    if (form.name.trim().length < 2 || form.phone.replace(/\D/g, "").length < 10) {
+      setError("Lütfen ad soyad ve geçerli bir telefon numarası girin.");
+      return;
+    }
+
+    // 1) Önce doğrudan e-posta ile ilet (Resend)
+    setSending(true);
+    try {
+      const res = await fetch("/api/talep", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, website }),
+      });
+      if (res.ok) {
+        setSubmitted("sent");
+        setSending(false);
+        return;
+      }
+      if (res.status === 400 || res.status === 429) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error || "Talep gönderilemedi.");
+        setSending(false);
+        return;
+      }
+    } catch {
+      // ağ hatası → aşağıdaki yedek yönteme düş
+    }
+    setSending(false);
+
+    // 2) Yedek: WhatsApp veya e-posta uygulaması
     const productLabel = PRODUCT_LABELS[form.product] || form.product;
     const scheduleLabel =
       {
@@ -80,7 +114,7 @@ export function GorusmeTalepClient() {
       ? `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`
       : `mailto:${BRAND.notifyEmail}?subject=${encodeURIComponent("Teklif / görüşme talebi")}&body=${encodeURIComponent(text)}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    setSubmitted(true);
+    setSubmitted("external");
   };
 
   return (
@@ -170,7 +204,7 @@ export function GorusmeTalepClient() {
               <div className="absolute -inset-4 bg-gradient-to-br from-amber-100/40 via-amber-100/30 to-transparent rounded-3xl blur-2xl pointer-events-none" />
               <div className="relative rounded-3xl bg-white border border-slate-200 p-6 lg:p-8 shadow-xl shadow-slate-200/60">
                 {submitted ? (
-                  <SuccessState onReset={() => setSubmitted(false)} />
+                  <SuccessState mode={submitted} onReset={() => setSubmitted(false)} />
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid sm:grid-cols-2 gap-4">
@@ -233,16 +267,35 @@ export function GorusmeTalepClient() {
                       />
                     </Field>
 
+                    {/* Bot tuzağı — ekranda görünmez */}
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                    />
+
+                    {error && (
+                      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                        {error}
+                      </div>
+                    )}
+
                     <button
                       type="submit"
-                      className="w-full h-12 rounded-xl bg-[#161412] hover:bg-[#2e2a24] text-white text-sm font-semibold transition-all shadow-lg flex items-center justify-center gap-2 group"
+                      disabled={sending}
+                      className="w-full h-12 rounded-xl bg-[#161412] hover:bg-[#2e2a24] text-white text-sm font-semibold transition-all shadow-lg flex items-center justify-center gap-2 group disabled:opacity-70 disabled:cursor-wait"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      {WA_NUMBER ? "WhatsApp ile gönder" : "E-posta ile gönder"}
+                      {sending ? "Gönderiliyor..." : "Talebi gönder"}
                     </button>
 
                     <p className="text-xs text-slate-500 text-center leading-relaxed">
-                      Form gönderildiğinde bilgileriniz {WA_NUMBER ? "WhatsApp" : "e-posta"} üzerinden bize iletilir. Gönderdiğiniz
+                      Form gönderildiğinde bilgileriniz {BRAND.agencyName} ekibine iletilir. Gönderdiğiniz
                       bilgiler {" "}
                       <Link href="/yasal/kvkk" className="text-[#161412] underline-offset-2 hover:underline">
                         KVKK Aydınlatma Metni
@@ -324,17 +377,28 @@ function Field({
   );
 }
 
-function SuccessState({ onReset }: { onReset: () => void }) {
+function SuccessState({ mode, onReset }: { mode: "sent" | "external"; onReset: () => void }) {
   return (
     <div className="text-center py-8">
       <div className="mx-auto h-16 w-16 rounded-2xl bg-emerald-50 ring-1 ring-emerald-100 flex items-center justify-center mb-5">
         <CheckCircle2 className="h-8 w-8 text-emerald-600" strokeWidth={2.2} />
       </div>
-      <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{WA_NUMBER ? "WhatsApp" : "E-posta uygulaması"} açıldı</h3>
-      <p className="mt-3 text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
-        Mesajınızı göndermek için yeni açılan {WA_NUMBER ? "WhatsApp sekmesinde" : "e-posta penceresinde"}{" "}
-        <strong className="text-slate-900">Gönder</strong> tuşuna basın. Aynı gün size dönüş yapacağız.
-      </p>
+      {mode === "sent" ? (
+        <>
+          <h3 className="text-2xl font-bold text-slate-900 tracking-tight">Talebiniz alındı</h3>
+          <p className="mt-3 text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
+            Teşekkür ederiz. Ekibimiz en kısa sürede, mesai saatleri içinde <strong className="text-slate-900">aynı gün</strong> size dönüş yapacak.
+          </p>
+        </>
+      ) : (
+        <>
+          <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{WA_NUMBER ? "WhatsApp" : "E-posta uygulaması"} açıldı</h3>
+          <p className="mt-3 text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
+            Mesajınızı göndermek için yeni açılan {WA_NUMBER ? "WhatsApp sekmesinde" : "e-posta penceresinde"}{" "}
+            <strong className="text-slate-900">Gönder</strong> tuşuna basın. Aynı gün size dönüş yapacağız.
+          </p>
+        </>
+      )}
       <div className="mt-7 flex flex-col sm:flex-row justify-center gap-2">
         <Link
           href="/"

@@ -102,6 +102,32 @@ async function testTelegram() {
   });
 }
 
+/** Resend ile e-posta gönderimi için gerekli ayarlar tanımlı mı? */
+export function emailConfigured() {
+  return configured(process.env.RESEND_API_KEY, process.env.MAIL_FROM);
+}
+
+/** Resend üzerinden düz metin e-posta gönderir. */
+export async function sendEmail(input: { to: string[]; subject: string; text: string; replyTo?: string }) {
+  if (!emailConfigured()) throw new Error("E-posta ayarları eksik (RESEND_API_KEY / MAIL_FROM).");
+  return providerFetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `${BRAND.slug}-${randomUUID()}`,
+      "User-Agent": `${BRAND.slug}/1.0`,
+    },
+    body: JSON.stringify({
+      from: process.env.MAIL_FROM,
+      to: input.to,
+      subject: input.subject,
+      text: input.text,
+      ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+    }),
+  });
+}
+
 async function testEmail() {
   return providerFetch("https://api.resend.com/emails", {
     method: "POST",
