@@ -1,0 +1,275 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userTenant() {
+      // Custom claim — Cloud Function / admin SDK ile set edilir
+      return isSignedIn() ? request.auth.token.get('tenantId', '') : '';
+    }
+
+    function userRole() {
+      return isSignedIn() ? request.auth.token.get('role', '') : '';
+    }
+
+    function isPlatformAdmin() {
+      // Platform admin (AcentePro ekibi) — destek için sınırlı erişim
+      return isSignedIn() && request.auth.token.get('platformAdmin', false) == true;
+    }
+
+    function belongsToTenant(tenantId) {
+      return userTenant() == tenantId;
+    }
+
+    function isOwner() {
+      return userRole() == 'owner';
+    }
+
+    function isAdmin() {
+      return userRole() in ['owner', 'admin'];
+    }
+
+    function isStaff() {
+      return userRole() in ['owner', 'admin', 'staff'];
+    }
+
+    function isViewer() {
+      return userRole() in ['owner', 'admin', 'staff', 'viewer'];
+    }
+
+    // Sadece izin verilen field'ların değişmesini kontrol eder
+    function onlyChanged(allowedFields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedFields);
+    }
+
+    // ============================================================
+    // GLOBAL: users (uid → tenantId mapping)
+    // Kullanıcı kendi mapping'ini okur. Yazma sadece Cloud Function (admin SDK).
+    // ============================================================
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isPlatformAdmin());
+      allow create, update, delete: if false; // admin SDK only
+    }
+
+    // ============================================================
+    // GLOBAL: signupRequests (yeni kayıt için)
+    // Bekleyen kayıtlar — Cloud Function onaylar ve tenant oluşturur.
+    // ============================================================
+    match /signupRequests/{reqId} {
+      allow create: if true; // public
+      allow read, update, delete: if false; // admin SDK only
+    }
+
+    // ============================================================
+    // TENANT ROOT
+    // ============================================================
+    match /tenants/{tenantId} {
+
+      // Tenant'a ait kullanıcılar okur. Sahip yazabilir.
+      allow read: if belongsToTenant(tenantId) || isPlatformAdmin();
+      allow update: if belongsToTenant(tenantId) && isOwner();
+      allow create, delete: if false; // admin SDK only
+
+      // ----------------------------------------------------------
+      // Tenant kullanıcıları (rol yönetimi)
+      // ----------------------------------------------------------
+      match /users/{userId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Müşteriler — CRM
+      // ----------------------------------------------------------
+      match /customers/{customerId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Poliçeler
+      // ----------------------------------------------------------
+      match /policies/{policyId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /endorsements/{endorsementId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /policy_types/{typeId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Hayat & BES
+      // ----------------------------------------------------------
+      match /life_policies/{lifeId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Filo & Araç
+      // ----------------------------------------------------------
+      match /vehicles/{vehicleId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /vehicle_groups/{groupId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isStaff();
+      }
+
+      // ----------------------------------------------------------
+      // Hasarlar
+      // ----------------------------------------------------------
+      match /claims/{claimId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Teklifler
+      // ----------------------------------------------------------
+      match /proposals/{proposalId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isStaff();
+      }
+
+      // ----------------------------------------------------------
+      // Finans: Tahsilat, İşlemler, Borçlar, Mail Order
+      // (collections "rezerv" değil ama yine de orijinal ada bağlı kalıyoruz)
+      // ----------------------------------------------------------
+      match /collections/{collectionId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /transactions/{txId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /customer_debts/{debtId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /debt_payments/{paymentId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /mailOrders/{orderId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Ajanda, Görevler, Notlar, Arama logları
+      // ----------------------------------------------------------
+      match /tasks/{taskId} {
+        allow read, create, update, delete: if belongsToTenant(tenantId) && isStaff();
+      }
+
+      match /calendar_notes/{noteId} {
+        allow read, create, update, delete: if belongsToTenant(tenantId) && isStaff();
+      }
+
+      match /call_logs/{logId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Satış temsilcileri, partnerler, temsilci ödemeleri
+      // ----------------------------------------------------------
+      match /sales_reps/{repId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /rep_payments/{paymentId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update: if belongsToTenant(tenantId) && isStaff();
+        allow delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /partners/{partnerId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Sigorta şirketleri, sistem kullanıcıları, ayarlar
+      // ----------------------------------------------------------
+      match /settings_companies/{companyId} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      match /system_users/{sysUserId} {
+        allow read: if belongsToTenant(tenantId) && isAdmin();
+        allow create, update, delete: if belongsToTenant(tenantId) && isOwner();
+      }
+
+      match /agency_settings/{settingKey} {
+        allow read: if belongsToTenant(tenantId) && isViewer();
+        allow create, update, delete: if belongsToTenant(tenantId) && isAdmin();
+      }
+
+      // ----------------------------------------------------------
+      // Audit / Logs — sadece okuma, yazma sadece admin SDK
+      // ----------------------------------------------------------
+      match /login_logs/{logId} {
+        allow read: if belongsToTenant(tenantId) && isAdmin();
+        allow create: if belongsToTenant(tenantId); // tüm tenant kullanıcısı kendi giriş kaydını ekleyebilir
+        allow update, delete: if false;
+      }
+
+      match /audit_logs/{logId} {
+        allow read: if belongsToTenant(tenantId) && isAdmin();
+        allow create, update, delete: if false; // sadece Cloud Function
+      }
+
+      // ----------------------------------------------------------
+      // Yedek meta
+      // ----------------------------------------------------------
+      match /backups/{backupId} {
+        allow read: if belongsToTenant(tenantId) && isAdmin();
+        allow create, update, delete: if false; // sadece Cloud Function
+      }
+    }
+
+    // ============================================================
+    // Default deny — yukarıda eşleşmeyen her şey reddedilir
+    // ============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

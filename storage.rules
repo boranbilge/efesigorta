@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userTenant() {
+      return isSignedIn() ? request.auth.token.get('tenantId', '') : '';
+    }
+
+    function belongsToTenant(tenantId) {
+      return userTenant() == tenantId;
+    }
+
+    function maxSizeMB(mb) {
+      return request.resource.size < mb * 1024 * 1024;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    function isDocument() {
+      return request.resource.contentType.matches('application/pdf') ||
+             request.resource.contentType.matches('image/.*') ||
+             request.resource.contentType.matches('application/vnd.openxmlformats.*') ||
+             request.resource.contentType.matches('application/vnd.ms-excel');
+    }
+
+    // ============================================================
+    // Tenant-scoped klasör yapısı
+    // /tenants/{tenantId}/{category}/{file}
+    // ============================================================
+    match /tenants/{tenantId}/{category}/{allPaths=**} {
+      allow read: if belongsToTenant(tenantId);
+      allow write: if belongsToTenant(tenantId)
+                   && maxSizeMB(20)
+                   && isDocument();
+    }
+
+    // Acente logosu (max 2MB, image only)
+    match /tenants/{tenantId}/brand/{allPaths=**} {
+      allow read: if true; // public — sitede gösterilecek
+      allow write: if belongsToTenant(tenantId) && maxSizeMB(2) && isImage();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
