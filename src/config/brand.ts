@@ -30,7 +30,8 @@ export const BRAND = {
   domain: "efeotosigorta.net",
   siteUrl: "https://efeotosigorta.net",
 
-  email: "info@efeotosigorta.net",
+  /** Acentenin tek e-posta adresi: sitede görünen iletişim, gelen talepler ve yanıtlar buraya. */
+  email: "seklem6886@gmail.com",
   /** Görüşme talepleri, şifre sıfırlama ve hesap erişimi istekleri bu adrese gider */
   notifyEmail: "seklem6886@gmail.com",
   phoneDigits: PHONE_DIGITS,

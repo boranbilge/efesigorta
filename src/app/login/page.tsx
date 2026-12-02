@@ -168,7 +168,7 @@ export default function LoginPage() {
                       value={email}
                       disabled={isLoginLoading}
                       onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                      placeholder={`ad.soyad@${BRAND.domain}`}
+                      placeholder="E-posta adresiniz"
                       aria-invalid={!!error}
                       className={inputClass}
                     />

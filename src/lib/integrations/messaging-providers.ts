@@ -123,7 +123,7 @@ export async function sendEmail(input: { to: string[]; subject: string; text: st
       to: input.to,
       subject: input.subject,
       text: input.text,
-      ...(input.replyTo ? { reply_to: input.replyTo } : {}),
+      reply_to: input.replyTo || BRAND.notifyEmail,
     }),
   });
 }
