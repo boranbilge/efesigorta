@@ -37,15 +37,16 @@ export function LandingNav() {
       )}
     >
       <div className="mx-auto max-w-7xl px-5 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center">
+        <Link href="/" className="flex items-center gap-2.5" aria-label={BRAND.agencyName}>
           <Image
-            src={BRAND.logo}
-            alt={BRAND.agencyName}
-            width={BRAND.logoWidth}
-            height={BRAND.logoHeight}
+            src={BRAND.logoMark}
+            alt=""
+            width={BRAND.logoMarkWidth}
+            height={BRAND.logoMarkHeight}
             priority
-            className="h-12 w-auto"
+            className="h-auto w-11 drop-shadow-[0_2px_6px_rgba(150,110,10,0.25)]"
           />
+          <span className="text-[17px] font-bold tracking-tight text-stone-900">{BRAND.agencyName}</span>
         </Link>
 
         <nav className="hidden lg:flex items-center gap-2">

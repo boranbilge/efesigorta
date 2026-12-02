@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { panelSessionFromRequest } from "@/lib/panel-session";
 import { CLAUDE_MODEL, getClaudeClient, isClaudeConfigured } from "@/lib/ai/anthropic-server";
 import { BRAND } from "@/config/brand";
+import { GeminiError, geminiChat, isGeminiConfigured, type GeminiContent } from "@/lib/ai/gemini-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
   if (!panelSessionFromRequest(request)) {
     return NextResponse.json({ enabled: false }, { status: 401 });
   }
-  return NextResponse.json({ enabled: isClaudeConfigured() });
+  return NextResponse.json({ enabled: isGeminiConfigured() || isClaudeConfigured() });
 }
 
 export async function POST(request: Request) {
@@ -37,9 +38,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "Yetkisiz istek." }, { status: 401 });
   }
 
-  if (!isClaudeConfigured()) {
+  if (!isGeminiConfigured() && !isClaudeConfigured()) {
     return NextResponse.json(
-      { ok: false, code: "missing_ai_key", message: "AI anahtarı (ANTHROPIC_API_KEY) tanımlı değil." },
+      { ok: false, code: "missing_ai_key", message: "AI anahtarı (GEMINI_API_KEY) tanımlı değil." },
       { status: 503 },
     );
   }
@@ -59,6 +60,25 @@ export async function POST(request: Request) {
         role: t.role === "model" ? "assistant" : "user",
         content: String(t.text).slice(0, MAX_TEXT_LENGTH),
       }));
+
+    // Öncelik: ücretsiz Gemini → (varsa) Claude
+    if (isGeminiConfigured()) {
+      const contents: GeminiContent[] = [
+        ...history.map((t) => ({
+          role: (t.role === "assistant" ? "model" : "user") as "user" | "model",
+          parts: [{ text: String(t.content) }],
+        })),
+        { role: "user", parts: [{ text: question }] },
+      ];
+      const text = await geminiChat(
+        `${SYSTEM_PROMPT}
+
+GÜNCEL VERİ:
+${context || "(portföy verisi sağlanmadı)"}`,
+        contents,
+      );
+      return NextResponse.json({ ok: true, text });
+    }
 
     const client = getClaudeClient();
     const response = await client.messages.create({
@@ -89,6 +109,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, text });
   } catch (error) {
+    if (error instanceof GeminiError) {
+      return NextResponse.json({ ok: false, message: error.message }, { status: error.status });
+    }
     if (error instanceof Anthropic.AuthenticationError) {
       return NextResponse.json({ ok: false, message: "AI anahtarı (ANTHROPIC_API_KEY) geçersiz." }, { status: 503 });
     }

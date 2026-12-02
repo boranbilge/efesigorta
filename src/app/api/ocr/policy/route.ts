@@ -5,6 +5,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { normalizePolicyOcrResult, parsePolicyOcrHintsFromName, parsePolicyOcrText } from "@/lib/ocr-policy";
 import { panelSessionFromRequest } from "@/lib/panel-session";
 import { CLAUDE_MODEL, getClaudeClient, isClaudeConfigured } from "@/lib/ai/anthropic-server";
+import { GeminiError, geminiExtract, isGeminiConfigured } from "@/lib/ai/gemini-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -75,12 +76,12 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!isClaudeConfigured()) {
+    if (!isGeminiConfigured() && !isClaudeConfigured()) {
       return NextResponse.json(
         {
           ok: false,
           code: "missing_ocr_key",
-          message: "OCR anahtarı (ANTHROPIC_API_KEY) tanımlı değil. Dosya adından bulunan alanlar forma işlendi.",
+          message: "OCR anahtarı (GEMINI_API_KEY) tanımlı değil. Dosya adından bulunan alanlar forma işlendi.",
           fallback,
         },
         { status: 503 },
@@ -88,6 +89,38 @@ export async function POST(request: Request) {
     }
 
     const base64 = fileBuffer.toString("base64");
+
+    // Öncelik: ücretsiz Gemini → (varsa) Claude
+    if (isGeminiConfigured()) {
+      const g = await geminiExtract(PolicyExtractionSchema.partial(), { mimeType, base64 }, EXTRACTION_PROMPT);
+      const pick = (v: string | null | undefined) => (v && String(v).trim() ? String(v).trim() : undefined);
+      const result = normalizePolicyOcrResult({
+        source: "gemini",
+        confidence: typeof g.confidence === "number" ? g.confidence : 70,
+        warnings: Array.isArray(g.warnings) ? g.warnings : [],
+        fields: {
+          policyNo: pick(g.policyNo),
+          insured: pick(g.insured),
+          identityNo: pick(g.identityNo),
+          branch: pick(g.branch),
+          company: pick(g.company),
+          plate: pick(g.plate),
+          premium: pick(g.premium),
+          netPremium: pick(g.netPremium),
+          issueDate: pick(g.issueDate),
+          startDate: pick(g.startDate),
+          endDate: pick(g.endDate),
+          sigortaEttiren: pick(g.sigortaEttiren),
+          uavt: pick(g.uavt),
+          motorNo: pick(g.motorNo),
+          sasiNo: pick(g.sasiNo),
+          coverageSummary: pick(g.coverageSummary),
+          paymentType: pick(g.paymentType),
+          installmentCount: pick(g.installmentCount),
+        },
+      });
+      return NextResponse.json({ ok: true, result, fallback });
+    }
     const mediaBlock: Anthropic.ContentBlockParam =
       mimeType === "application/pdf"
         ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: base64 } }
@@ -150,6 +183,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, result, fallback });
   } catch (error) {
+    if (error instanceof GeminiError) {
+      return NextResponse.json({ ok: false, message: error.message }, { status: error.status });
+    }
     if (error instanceof Anthropic.AuthenticationError) {
       return NextResponse.json({ ok: false, message: "OCR anahtarı (ANTHROPIC_API_KEY) geçersiz." }, { status: 503 });
     }

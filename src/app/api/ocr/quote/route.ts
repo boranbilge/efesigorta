@@ -4,6 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { panelSessionFromRequest } from "@/lib/panel-session";
 import { CLAUDE_MODEL, getClaudeClient, isClaudeConfigured } from "@/lib/ai/anthropic-server";
+import { GeminiError, geminiExtract, isGeminiConfigured } from "@/lib/ai/gemini-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -45,12 +46,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, message: "Teklif okuma için sadece görsel (ekran görüntüsü) desteklenir." }, { status: 415 });
     }
 
-    if (!isClaudeConfigured()) {
+    if (!isGeminiConfigured() && !isClaudeConfigured()) {
       return NextResponse.json(
         {
           ok: false,
           code: "missing_ocr_key",
-          message: "OCR anahtarı (ANTHROPIC_API_KEY) tanımlı değil; görsel okunamadı. Şirket/fiyatları elle girebilirsiniz.",
+          message: "OCR anahtarı (GEMINI_API_KEY) tanımlı değil; görsel okunamadı. Şirket/fiyatları elle girebilirsiniz.",
         },
         { status: 503 },
       );
@@ -58,6 +59,17 @@ export async function POST(request: Request) {
 
     const fileBuffer = Buffer.from(await file.arrayBuffer());
     const base64 = fileBuffer.toString("base64");
+
+    // Öncelik: ücretsiz Gemini → (varsa) Claude
+    if (isGeminiConfigured()) {
+      const g = await geminiExtract(QuoteExtractionSchema.partial(), { mimeType, base64 }, EXTRACTION_PROMPT);
+      const rows = normalizeRows(g.rows);
+      if (rows.length === 0) {
+        return NextResponse.json({ ok: false, message: "Görselde şirket/fiyat bulunamadı. Elle girebilirsiniz." }, { status: 422 });
+      }
+      const best = typeof g.best === "number" && g.best >= 0 && g.best < rows.length ? g.best : cheapestIndex(rows);
+      return NextResponse.json({ ok: true, rows, best });
+    }
 
     const client = getClaudeClient();
     const response = await client.messages.parse({
@@ -96,6 +108,9 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: true, rows, best });
   } catch (error) {
+    if (error instanceof GeminiError) {
+      return NextResponse.json({ ok: false, message: error.message }, { status: error.status });
+    }
     if (error instanceof Anthropic.AuthenticationError) {
       return NextResponse.json({ ok: false, message: "OCR anahtarı (ANTHROPIC_API_KEY) geçersiz." }, { status: 503 });
     }
@@ -104,6 +119,12 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ ok: false, message: error instanceof Error ? error.message : "OCR işlemi tamamlanamadı." }, { status: 500 });
   }
+}
+
+/** En düşük primli satırın indeksi (Türk sayı formatı: 12.345,67) */
+function cheapestIndex(rows: QuoteRow[]) {
+  const num = (s: string) => Number(s.replace(/\./g, "").replace(",", ".")) || Number.POSITIVE_INFINITY;
+  return rows.reduce((best, row, i) => (num(row.premium) < num(rows[best].premium) ? i : best), 0);
 }
 
 function normalizeRows(value: unknown): QuoteRow[] {

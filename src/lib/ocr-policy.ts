@@ -24,7 +24,7 @@ export type PolicyOcrResult = {
   confidence: number;
   rawText?: string;
   warnings: string[];
-  source: "claude" | "openai" | "pdf_text" | "filename" | "fallback";
+  source: "claude" | "gemini" | "openai" | "pdf_text" | "filename" | "fallback";
 };
 
 export const POLICY_BRANCHES = [

@@ -47,6 +47,10 @@ export const BRAND = {
   /** Logo dosyasının piksel boyutu (en-boy oranı için) */
   logoWidth: 1024,
   logoHeight: 683,
+  /** Sadece amblem (kalkan + araba) — yatay logo ve dar alanlar için */
+  logoMark: "/logo-mark.png",
+  logoMarkWidth: 690,
+  logoMarkHeight: 486,
 
   /** Varsayılan Firestore tenant kimliği (PANEL_TENANT_ID env ile ezilebilir) */
   tenantId: "efesigorta",

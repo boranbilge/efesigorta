@@ -135,20 +135,37 @@ export function Sidebar() {
       <div className={cn("flex items-center shrink-0", collapsed ? "justify-center px-3 pt-5 pb-4" : "px-5 pt-5 pb-4")}>
         <Link href="/panel" className={cn("group min-w-0", collapsed ? "" : "flex-1")} title={BRAND.agencyName}>
           {collapsed ? (
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#000000] to-[#161412] text-base font-black tracking-tight text-[#e3b341] shadow-sm ring-2 ring-[#d4a017]">{BRAND.initials}</div>
-          ) : (
             <Image
-              src={BRAND.logo}
+              src={BRAND.logoMark}
               alt={BRAND.agencyName}
-              width={BRAND.logoWidth}
-              height={BRAND.logoHeight}
+              width={BRAND.logoMarkWidth}
+              height={BRAND.logoMarkHeight}
               priority
-              className="h-auto w-full max-w-[120px] transition-opacity group-hover:opacity-85"
+              className="h-auto w-11 drop-shadow-[0_2px_6px_rgba(150,110,10,0.25)]"
             />
+          ) : (
+            <div className="flex items-center gap-3 transition-opacity group-hover:opacity-85">
+              <Image
+                src={BRAND.logoMark}
+                alt=""
+                width={BRAND.logoMarkWidth}
+                height={BRAND.logoMarkHeight}
+                priority
+                className="h-auto w-[52px] shrink-0 drop-shadow-[0_2px_6px_rgba(150,110,10,0.25)]"
+              />
+              <div className="min-w-0 leading-none">
+                <div className="truncate text-[17px] font-bold tracking-tight text-stone-900 dark:text-white">
+                  {BRAND.agencyName}
+                </div>
+                <div className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a87b0f] dark:text-[#e3b341]">
+                  Acente Paneli
+                </div>
+              </div>
+            </div>
           )}
         </Link>
         {!collapsed && (
-          <button onClick={toggleSidebar} aria-label="Menüyü daralt" className="ml-2 flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-white/[0.06] dark:hover:text-white">
+          <button onClick={toggleSidebar} aria-label="Menüyü daralt" className="ml-2 hidden md:flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-white/[0.06] dark:hover:text-white">
             <ChevronLeft className="h-4 w-4" />
           </button>
         )}
