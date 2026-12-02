@@ -70,7 +70,7 @@ export function AddCustomerDialog({ open: openProp, onOpenChange, hideTrigger }:
         const dup = await checkDuplicateCustomer(tcVkn);
         if (dup) {
           toast.error("Mükerrer Kayıt Tespit Edildi!", {
-            description: `Bu ${dup.field} numarası "${dup.name}" adlı müşteride zaten kayıtlı.`,
+            description: `Bu ${type === "bireysel" ? "TC kimlik" : "vergi"} numarası "${dup.name}" adlı müşteride zaten kayıtlı.`,
             duration: 6000,
           });
           setLoading(false);

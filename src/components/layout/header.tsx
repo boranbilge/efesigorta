@@ -2,7 +2,9 @@
 
 import React from "react";
 
-import { Bell, Search, Menu, ShieldAlert, Moon, Sun, User, FileText, Car } from "lucide-react";
+import { Bell, Search, Menu, ShieldAlert, Moon, Sun, User, FileText, Car, LogIn, ChevronRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -242,7 +244,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b bg-card/80 px-4 backdrop-blur-md shadow-sm">
-      <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center gap-1.5 md:gap-4">
         <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
           <SheetTrigger className="md:hidden flex h-10 w-10 items-center justify-center rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <Menu className="h-5 w-5" />
@@ -252,6 +254,18 @@ export function Header() {
             <Sidebar />
           </SheetContent>
         </Sheet>
+
+        <Link href="/panel" className="flex min-w-0 items-center gap-2 md:hidden" aria-label={BRAND.agencyName}>
+          <Image
+            src={BRAND.logoMark}
+            alt=""
+            width={BRAND.logoMarkWidth}
+            height={BRAND.logoMarkHeight}
+            priority
+            className="h-auto w-9 shrink-0 drop-shadow-[0_2px_5px_rgba(150,110,10,0.25)]"
+          />
+          <span className="truncate text-[15px] font-bold tracking-tight text-stone-900 dark:text-white">{BRAND.agencyName}</span>
+        </Link>
         
         <div className="hidden md:flex">
           <Breadcrumb>
@@ -280,7 +294,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 md:gap-4">
         <div className="relative hidden md:block">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
           <Input
@@ -357,48 +371,59 @@ export function Header() {
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-destructive border-2 border-background animate-pulse" />
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-80 p-0" align="end">
+          <DropdownMenuContent
+            className="w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl p-0 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.35)]"
+            align="end"
+            sideOffset={10}
+          >
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="p-4 border-b">
-                <span className="font-semibold text-base">Bildirimler</span>
+              <DropdownMenuLabel className="flex items-center justify-between gap-3 border-b px-4 py-3">
+                <span className="text-[15px] font-semibold">Bildirimler</span>
+                {[...loginLogs, ...notifications].length > 0 && (
+                  <span className="rounded-full bg-[#d4a017]/15 px-2 py-0.5 text-[11px] font-semibold text-[#7a5800] dark:text-[#f0c75e]">
+                    {[...loginLogs, ...notifications].length} yeni
+                  </span>
+                )}
               </DropdownMenuLabel>
-            <div className="max-h-[300px] overflow-y-auto">
-              {[...loginLogs, ...notifications].length > 0 ? (
-                [...loginLogs, ...notifications].map((n, idx) => (
-                  <div 
-                    key={idx}
-                    className="p-4 border-b hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
-                    onClick={() => {
-                      if (n.link !== "#") {
-                        router.push(n.link);
-                        toast("Poliçeler modülüne yönlendirildi.");
-                      }
-                    }}
-                  >
-                    <p className={`text-sm font-semibold flex items-center gap-2 ${n.isAlert ? "text-amber-600" : "text-slate-800"}`}>
-                      {n.isAlert ? <ShieldAlert className="h-4 w-4" /> : null}
-                      {n.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{n.desc}</p>
-                    <p className="text-[10px] text-slate-400 mt-2 font-medium">{n.time}</p>
+              <div className="max-h-[min(60vh,360px)] overflow-y-auto overscroll-contain">
+                {[...loginLogs, ...notifications].length > 0 ? (
+                  [...loginLogs, ...notifications].map((n, idx) => (
+                    <button
+                      type="button"
+                      key={idx}
+                      className="flex w-full items-start gap-3 border-b border-stone-100 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-stone-50 dark:border-white/5 dark:hover:bg-white/[0.04]"
+                      onClick={() => {
+                        if (n.link && n.link !== "#") router.push(n.link);
+                      }}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                          n.isAlert ? "bg-amber-50 text-amber-600" : "bg-stone-100 text-stone-600 dark:bg-white/10 dark:text-stone-300"
+                        }`}
+                      >
+                        {n.isAlert ? <ShieldAlert className="h-4 w-4" /> : <LogIn className="h-4 w-4" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[13.5px] font-semibold leading-snug text-stone-900 dark:text-stone-100">{n.title}</span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground line-clamp-2">{n.desc}</span>
+                        <span className="mt-1 block text-[11px] font-medium text-stone-400">{n.time}</span>
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <div className="px-6 py-10 text-center text-sm text-stone-400">
+                    <Bell className="mx-auto mb-2 h-8 w-8 opacity-25" />
+                    Yeni bildirim bulunmuyor.
                   </div>
-                ))
-              ) : (
-                <div className="p-8 text-center text-slate-400 text-sm">
-                  <Bell className="h-8 w-8 mx-auto mb-2 opacity-20" />
-                  Yeni bildirim bulunmuyor.
-                </div>
-              )}
-            </div>
-            <div className="p-2 border-t text-center">
-              <Button 
-                variant="ghost" 
-                className="w-full text-stone-900 font-medium h-8 text-xs"
-                onClick={() => toast.info("Gelişmiş bildirim merkezi yakında aktif olacak.")}
+                )}
+              </div>
+              <Link
+                href="/panel/notifications"
+                className="flex items-center justify-center gap-1 border-t px-4 py-2.5 text-[13px] font-medium text-stone-700 transition-colors hover:bg-stone-50 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-white/[0.04]"
               >
-                Tümünü Gör
-              </Button>
-            </div>
+                Bildirim Merkezi&apos;ni aç
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
